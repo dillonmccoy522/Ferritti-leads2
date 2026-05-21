@@ -26,6 +26,24 @@ def find_company_website(company: str, location: str) -> Optional[str]:
     return None
 
 
+def find_companies_by_industry(keywords: List[str], location: str) -> List[dict]:
+    companies = []
+    seen = set()
+    for keyword in keywords:
+        query = f'{keyword} company "{location}"'
+        items = _cse_search(query, num=10)
+        for item in items:
+            url = item.get("link", "")
+            if any(skip in url for skip in ["indeed.com", "linkedin.com", "glassdoor.com", "ziprecruiter.com", "monster.com", "facebook.com"]):
+                continue
+            title = item.get("title", "")
+            name = title.split(" - ")[0].split(" | ")[0].strip()
+            if name and name not in seen:
+                seen.add(name)
+                companies.append({"company": name, "location": location, "source": "google"})
+    return companies
+
+
 def find_linkedin_contacts(company: str) -> List[dict]:
     query = f'site:linkedin.com/in "{company}" Charlotte (HR OR Finance OR Accounting OR Controller OR CFO OR "Human Resources")'
     items = _cse_search(query, num=5)
